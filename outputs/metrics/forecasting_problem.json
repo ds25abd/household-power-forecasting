@@ -1,0 +1,29 @@
+{
+  "target": "Global_active_power",
+  "frequency": "hourly mean (kW)",
+  "horizon_hours": 24,
+  "forecast_origins": "every midnight of the test period",
+  "train": [
+    "2006-12-17 00:00:00",
+    "2010-11-11 23:00:00"
+  ],
+  "validation_for_xgboost": [
+    "2010-10-29 00:00:00",
+    "2010-11-11 23:00:00"
+  ],
+  "test": [
+    "2010-11-12 00:00:00",
+    "2010-11-25 23:00:00"
+  ],
+  "n_test_hours": 336,
+  "n_origins": 14,
+  "sarima_training_window_days": 42,
+  "metrics": [
+    "MAE",
+    "RMSE",
+    "MASE (daily seasonal naive scale)",
+    "Bias",
+    "interval coverage",
+    "Diebold-Mariano vs best benchmark"
+  ]
+}
