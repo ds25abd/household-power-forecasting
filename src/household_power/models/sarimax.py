@@ -28,12 +28,22 @@ from .. import config as cfg
 
 
 def _fit(y, order, seasonal_order=(0, 0, 0, 0), exog=None,
-         maxiter=cfg.SARIMA_MAXITER):
-    """Fit one SARIMAX model quietly and return the results object."""
+         maxiter=cfg.SARIMA_MAXITER, restarts: int = 2):
+    """Fit one SARIMAX model quietly and return the results object.
+
+    If L-BFGS stops at the iteration limit without converging, the fit is
+    warm-restarted from the parameters it reached (up to ``restarts`` times),
+    which is cheaper than a single very long run and usually converges.
+    """
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         model = SARIMAX(y, exog=exog, order=order, seasonal_order=seasonal_order)
-        return model.fit(disp=False, maxiter=maxiter)
+        res = model.fit(disp=False, maxiter=maxiter)
+        for _ in range(restarts):
+            if res.mle_retvals.get("converged", False):
+                break
+            res = model.fit(start_params=res.params, disp=False, maxiter=maxiter)
+        return res
 
 
 def _score_order(y, order, seasonal_order=(0, 0, 0, 0),

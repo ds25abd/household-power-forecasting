@@ -76,7 +76,8 @@ as context.
   1. All 147 ARIMA(p,d,q) models are fitted to the seasonally differenced series (1 - B^24)y. Seasonal
      differencing is justified by the ACF and the stationarity tests (notebook 02).
   2. The two best converged orders are refitted with seasonal terms (P,1,Q)_24 for (P,Q) in
-     {(0,1), (1,0), (1,1)}, and the lowest AIC is selected.
+     {(0,1), (1,0), (1,1)}, and the lowest AIC is selected. Seasonal fits use up to 200 L-BFGS iterations with
+     warm restarts; every stage-2 and final SARIMAX fit converged.
 * **Rolling-origin evaluation** gives 14 genuine 24-hour-ahead forecasts instead of one 336-step forecast. This
   matches the 24-hour horizon and makes the error statistics less dependent on a single day.
 * **Data leakage.** Every genuine feature is known at the forecast origin: target lags are at least 24 h, and
@@ -100,13 +101,13 @@ hours.
 | `seasonal_naive_daily` | benchmark | genuine | 0.585 | 0.906 | 0.915 | 0.017 | -2.0% | 0.529 |  |
 | **seasonal_naive_weekly** | benchmark | genuine | 0.573 | 0.832 | 0.897 | 0.063 | 0.0% |  |  |
 | `sarima` | SARIMA(X) | genuine | 0.435 | 0.643 | 0.681 | -0.024 | 24.1% | 0.039 | 0.96 (95%) |
-| `sarimax_calendar` | SARIMA(X) | genuine | 0.426 | 0.629 | 0.667 | -0.028 | 25.6% | 0.024 | 0.96 (95%) |
-| `sarimax_exog_lag24` | SARIMA(X) | genuine | 0.434 | 0.641 | 0.679 | -0.034 | 24.3% | 0.039 | 0.96 (95%) |
+| `sarimax_calendar` | SARIMA(X) | genuine | 0.422 | 0.625 | 0.660 | -0.062 | 26.5% | 0.023 | 0.97 (95%) |
+| `sarimax_exog_lag24` | SARIMA(X) | genuine | 0.437 | 0.643 | 0.683 | -0.036 | 23.9% | 0.040 | 0.96 (95%) |
 | `feature_model` | feature-based | genuine | 0.424 | 0.625 | 0.664 | 0.005 | 26.0% | 0.008 |  |
 | `chronos_bolt` | foundation | genuine | 0.422 | 0.638 | 0.660 | -0.059 | 26.4% | 0.018 | 0.79 (80%) |
 | `chronos2` | foundation | genuine | 0.402 | 0.609 | 0.630 | -0.063 | 29.8% | 0.006 | 0.72 (80%) |
 | `chronos2_cov` | foundation | genuine | 0.397 | 0.595 | 0.621 | -0.026 | 30.8% | 0.007 | 0.74 (80%) |
-| `sarimax_exog_conditional` | SARIMA(X) | conditional | 0.018 | 0.028 | 0.028 | -0.000 | 96.9% | 0.000 | 0.94 (95%) |
+| `sarimax_exog_conditional` | SARIMA(X) | conditional | 0.016 | 0.027 | 0.025 | 0.002 | 97.2% | 0.000 | 0.97 (95%) |
 | `feature_model_conditional` | feature-based | conditional | 0.016 | 0.045 | 0.025 | 0.000 | 97.2% | 0.000 |  |
 
 The strongest benchmark is the **weekly seasonal naive** forecast (MASE 0.90). Skill is the MAE reduction relative to it. The DM p-value is the Diebold-Mariano test against it. Conditional models use realised same-hour measured variables, so they are not genuine forecasts and are shown only to quantify leakage.

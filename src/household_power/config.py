@@ -64,7 +64,7 @@ P_RANGE = range(0, 7)      # p = 0..6
 D_RANGE = range(0, 3)      # d = 0..2
 Q_RANGE = range(0, 7)      # q = 0..6
 SEASONAL_CANDIDATES = [(0, 1, 1), (1, 1, 0), (1, 1, 1)]   # (P, D, Q), s = 24
-SARIMA_MAXITER = 50        # seasonal fits (slow: ~5-20 min each)
+SARIMA_MAXITER = 200       # seasonal fits (slow: several minutes each)
 STAGE1_MAXITER = 200       # non-seasonal grid fits (fast)
 CI_ALPHA = 0.05            # 95 % prediction intervals
 
