@@ -219,6 +219,9 @@ def make_figures(fc, intervals, hourly, y_train, stage1, resid, ablation, perm,
             "19_error_diagnostics.png")
     ref_mase = float(metrics.loc[metrics["model"] == reference, "MASE"].iloc[0])
     pl.save(pl.plot_metric_bars(metrics, ref_mase), "20_model_comparison_mase.png")
+    all_models = [c for c in fc.columns if c != "actual"]
+    pl.save(pl.plot_all_models(fc, all_models, CONDITIONAL_MODELS),
+            "21_all_model_forecasts.png")
 
 
 def run_pipeline(refit: bool = False, refit_sarima_search: bool = False) -> pd.DataFrame:
@@ -269,7 +272,11 @@ def run_pipeline(refit: bool = False, refit_sarima_search: bool = False) -> pd.D
     fc["feature_model_conditional"] = fm["feature_model_conditional"]
     fc = fc[["actual"] + BENCHMARK_NAMES + list(SARIMAX_VARIANTS)
             + ["feature_model", "feature_model_conditional"] + list(fd)]
-    fc.to_csv(cfg.FORECAST_DIR / "all_forecasts.csv")
+    # Also save with the column names used in the module README template:
+    # "sarimax" = best genuine SARIMAX variant (calendar terms) and
+    # "foundation_model" = Chronos-2 with covariates.
+    fc.assign(sarimax=fc["sarimax_calendar"], foundation_model=fc["chronos2_cov"]).to_csv(
+        cfg.FORECAST_DIR / "all_forecasts.csv")
 
     intervals = {**sx, **fd}
     metrics, reference = build_metrics(fc, intervals, y_train)

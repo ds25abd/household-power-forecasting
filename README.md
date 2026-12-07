@@ -115,7 +115,7 @@ SARIMA order selected by AIC: **SARIMA(5,0,4)(1,1,1)<sub>24</sub>**. The XGBoost
 
 ![Model comparison](outputs/figures/20_model_comparison_mase.png)
 
-![Forecast comparison](outputs/figures/17_forecast_comparison.png)
+![All model forecasts](outputs/figures/21_all_model_forecasts.png)
 
 ## Repository structure
 
@@ -153,7 +153,7 @@ electricity-forecasting/
 │   ├── run_pipeline.py        # everything
 │   └── evaluate_models.py
 ├── outputs/
-│   ├── figures/               # 01-08 EDA, 10-20 modelling
+│   ├── figures/               # 01-08 EDA, 10-21 modelling
 │   ├── forecasts/             # all_forecasts.csv, prediction_intervals.csv, per-model CSVs
 │   ├── metrics/               # model_comparison.csv, stationarity_tests.csv, AIC grids, ...
 │   └── model_objects/         # SARIMAX summaries/parameters, XGBoost model
@@ -192,7 +192,7 @@ The pipeline:
 6. builds calendar, lag, rolling and measured-variable features;
 7. splits the data into train / validation / test;
 8. fits the benchmarks, SARIMA(X), XGBoost and Chronos models;
-9. evaluates every forecast and saves the forecasts, metrics and figures 10-20.
+9. evaluates every forecast and saves the forecasts, metrics and figures 10-21.
 
 Each model family caches its test forecasts in `outputs/forecasts/`, so a plain run takes about 2 minutes and
 `--refit` repeats everything from scratch. The notebooks call the same functions, so they show exactly the
@@ -202,7 +202,7 @@ numbers in `outputs/`.
 
 | File | Content |
 |---|---|
-| `outputs/forecasts/all_forecasts.csv` | actual values and every model's point forecast |
+| `outputs/forecasts/all_forecasts.csv` | actual values and every model's point forecast; `sarimax` (= SARIMAX + calendar) and `foundation_model` (= Chronos-2 + covariates) are included as the template column names |
 | `outputs/forecasts/prediction_intervals.csv` | SARIMAX 95% and Chronos 80% intervals |
 | `outputs/metrics/model_comparison.csv` | MAE, RMSE, MASE, Bias, coverage, skill and DM test per model |
 | `outputs/metrics/stationarity_tests.csv` | ADF and KPSS for level and differenced series |

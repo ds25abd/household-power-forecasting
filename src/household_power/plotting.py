@@ -489,3 +489,27 @@ def plot_metric_bars(metrics: pd.DataFrame, reference_mase: float):
     ax.set_xlabel("MASE on the 14-day test period (lower is better)")
     ax.set_title("Model comparison")
     return fig
+
+
+def plot_all_models(fc: pd.DataFrame, models: list[str], conditional: set[str]):
+    """Small multiples of every model's test-period forecast against the actual."""
+    ncols = 2
+    nrows = int(np.ceil(len(models) / ncols))
+    fig, axes = plt.subplots(nrows, ncols, figsize=(12, 1.75 * nrows),
+                             sharex=True, sharey=True)
+    for ax, name in zip(axes.flat, models):
+        ax.plot(fc.index, fc["actual"], color=INK, lw=0.8)
+        ax.plot(fc.index, fc[name], color=MODEL_COLORS.get(name, C[0]), lw=1.1)
+        tag = "" if name not in conditional or "conditional" in label(name) else "  (conditional)"
+        ax.set_title(label(name) + tag, loc="left", fontsize=9)
+        ax.tick_params(labelsize=8)
+    for ax in axes.flat[len(models):]:
+        ax.set_visible(False)
+    for ax in axes[-1]:
+        _date_axis(ax)
+        ax.xaxis.set_major_locator(mdates.DayLocator(interval=3))
+    fig.supylabel(YLABEL, fontsize=10)
+    fig.suptitle("All models: 24 h-ahead forecasts (colour) vs actual demand (black), "
+                 "12-25 Nov 2010", fontweight="bold")
+    fig.tight_layout()
+    return fig
