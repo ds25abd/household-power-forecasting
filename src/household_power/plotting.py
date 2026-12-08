@@ -164,7 +164,9 @@ def plot_annual_stl(res):
 
 def plot_acf_pacf_grid(series: dict[str, pd.Series], lags: int = 192):
     """ACF and PACF for each transformation (rows) - used to choose d and D."""
-    fig, axes = plt.subplots(len(series), 2, figsize=(11, 2.4 * len(series)))
+    # Wide, short panels so the figure stays readable at full page width.
+    fig, axes = plt.subplots(len(series), 2, figsize=(11, 1.6 * len(series)),
+                             sharex=True)
     for row, (name, x) in enumerate(series.items()):
         x = x.dropna()
         plot_acf(x, lags=lags, ax=axes[row, 0], color=C[0], vlines_kwargs={"colors": C[0]},
